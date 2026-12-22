@@ -55,6 +55,7 @@ const translations={
   close:['Fechar','Close','Cerrar'],
   caseMode:['Modo de visualização','Preview mode','Modo de vista previa'],
   caseAbout:['Sobre o projeto','About the project','Sobre el proyecto'],
+  fictionNote:['Todos os projetos, exceto o portfólio e a Império Lucena, são fictícios.','All projects except the portfolio and Império Lucena are fictional.','Todos los proyectos, excepto el portafolio y Império Lucena, son ficticios.'],
   caseNav:['Navegar entre cases','Browse case studies','Navegar entre casos'],
   previous:['Anterior','Previous','Anterior'],
   next:['Próximo','Next','Siguiente'],
