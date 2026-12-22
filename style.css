@@ -159,7 +159,7 @@ body:has(dialog[open]){overflow:hidden}
 #case-nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;padding:9px 20px;border-top:1px solid #ffffff24}
 #case-nav button{display:flex;align-items:center;gap:.65em;min-width:0;min-height:36px;text-align:left}
 #case-nav button:last-child{justify-content:flex-end;text-align:right}
-#case-nav button > span[aria-hidden]{color:var(--o);font-size:20px;flex:none}
+#case-nav button>.ui-icon{color:var(--o);width:20px;height:20px;flex:none}
 .case-direction{min-width:0}
 .case-direction small,.case-direction strong{display:block}
 .case-direction small{font-size:11px;color:#b9b6af;margin-bottom:2px}
@@ -235,7 +235,7 @@ body:has(dialog[open]){overflow:hidden}
   .site-header{padding-inline:14px;gap:8px}
   .site-header .logo{font-size:17px}
   .site-header .primary-nav{gap:9px;font-size:12px}
-  .site-header .quote-link span[aria-hidden]{display:none}
+  .site-header .quote-icon{display:none}
   .site-header .quote-link{padding-inline:8px}
 }
 @media(max-width:365px){
@@ -268,3 +268,13 @@ body:has(dialog[open]){overflow:hidden}
   .site-header a:not(.logo){min-height:40px}
 }
 @media(max-width:365px){.site-header .primary-links{gap:9px}}
+
+/* Vector controls share one stroke style, independent of device fonts. */
+.icon-sprite{position:absolute;overflow:hidden;pointer-events:none}
+.ui-icon{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.quote-link{gap:.3em}
+.round .ui-icon,.thumb b .ui-icon,.creator-arrow .ui-icon{width:18px;height:18px}
+#close .ui-icon{width:22px;height:22px}
+.caseBtn>b{display:flex;flex:none}
+.caseBtn>b .ui-icon{width:.93em;height:.93em}
+#external,#tag,.case-cover .solid,#viewer .solid{display:inline-flex;align-items:center;gap:.35em}

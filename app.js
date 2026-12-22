@@ -1,4 +1,12 @@
 
+const icon=name=>`<svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-${name}"/></svg>`
+function iconLabel(el,text,name='external'){
+ const label=document.createElement('span')
+ label.textContent=text
+ el.replaceChildren(label)
+ el.insertAdjacentHTML('beforeend',icon(name))
+}
+
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,modal=$('dialog'),viewer=$('#viewer'),tag=$('#tag'),display=$('#display')
 const {P,D}={
   "P": [
@@ -295,14 +303,14 @@ function applyLanguage(){
  all('.caseBtn').forEach((b,i)=>{
   b.querySelector('strong').textContent=caseName(i)
   b.querySelector('sub').textContent=caseText(i,0)
-  b.dataset.tag=t('openCase')+' ↗'
+  b.dataset.tag=t('openCase')
  })
  if(active>=0)$('#copy').textContent=caseText(active,1)
  all('.yt').forEach((b,i)=>{
-  b.dataset.tag=t('watch')+' ▶'
+  b.dataset.tag=t('watch')
   b.querySelector('.by').textContent=D.yt[i][2]+' · '+D.yt[i][3].toLocaleString(locale())+' '+t('views')
  })
- all('.vertical').forEach(b=>{b.dataset.tag=t('watchReel')+' ↗'})
+ all('.vertical').forEach(b=>{b.dataset.tag=t('watchReel')})
  updateFilmLabels();sync();clock()
 }
 picker.addEventListener('click',e=>{
@@ -330,14 +338,14 @@ if(prev.tagName!=='SPAN')prev.remove();display.prepend(el);$('#copy').textConten
 }
 P.forEach(([key,n,u,c,d,k],i)=>{
 if(i===0||key==='thiago'){let g=document.createElement('p');g.className='group small';g.dataset.copy=i?'sitesGroup':'systemsGroup';g.textContent=t(g.dataset.copy);$('#cases').append(g)}
-let b=document.createElement('button');b.className='caseBtn';b.dataset.tag=t('openCase')+' ↗'
-b.innerHTML='<span class="small">'+String(i+1).padStart(2,'0')+'</span><span><strong>'+n+'</strong><sub>'+c+'</sub></span><b>↗</b><img alt="" src="'+assets[key+'.jpg']+'">'
+let b=document.createElement('button');b.className='caseBtn';b.dataset.tag=t('openCase')
+b.innerHTML='<span class="small">'+String(i+1).padStart(2,'0')+'</span><span><strong>'+n+'</strong><sub>'+c+'</sub></span><b>'+icon('external')+'</b><img alt="" src="'+assets[key+'.jpg']+'">'
 b.onpointerenter=b.onfocus=()=>preview(i);b.onclick=()=>openCase(i);$('#cases').append(b)
 })
 display.onclick=()=>openCase(active)
 function openBox(type,title,description,url,label){
 kind=type;tag.className='';$('#title').textContent=title;$('#details').textContent=description;$('#details').hidden=!description
-$('#pc').hidden=$('#phone').hidden=$('#case-nav').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';$('#external').textContent=label||t('openSite')+' ↗'
+$('#pc').hidden=$('#phone').hidden=$('#case-nav').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';iconLabel($('#external'),label||t('openSite'))
 stopFrameWatch();viewer.replaceChildren();
 if(!modal.open){modal.showModal();$('#close').focus();sync()}
 }
@@ -369,7 +377,7 @@ function watchKawache(f,url){
   cover.style.setProperty('--case-cover','url("'+assets['kawache.jpg']+'")')
   cover.innerHTML='<div><p role="status"></p><a class="solid" target="_blank" rel="noopener"></a></div>'
   cover.querySelector('p').textContent=t('menuLoading')
-  cover.querySelector('a').textContent=t('openMenu')+' ↗'
+  iconLabel(cover.querySelector('a'),t('openMenu'))
   cover.querySelector('a').href=url
   viewer.append(cover)
   f.style.visibility='hidden'
@@ -404,17 +412,17 @@ $('#pc').onclick=()=>{mobile=false;fit()};$('#phone').onclick=()=>{mobile=true;f
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()}
 modal.onclose=()=>{stopFrameWatch();viewer.replaceChildren();kind='';caseIndex=-1;sync()}
 function shelf(id,name,data,vertical){
-let box=$(id);box.innerHTML='<div class="row"><h3>'+name+'</h3><div class="arrows"><button class="round" aria-label="Anterior" data-label="previous">←</button><button class="round" aria-label="Próximo" data-label="next">→</button></div></div><div class="rail"></div>'
+let box=$(id);box.innerHTML='<div class="row"><h3>'+name+'</h3><div class="arrows"><button class="round" aria-label="Anterior" data-label="previous">'+icon('left')+'</button><button class="round" aria-label="Próximo" data-label="next">'+icon('right')+'</button></div></div><div class="rail"></div>'
 let rail=box.lastChild
 data.forEach(([code,originalTitle,who],i)=>{
 let b=document.createElement('button');b.className=vertical?'vertical':'yt';let url=vertical?'https://www.instagram.com/reel/'+code+'/':'https://www.youtube.com/watch?v='+code
 let title=vertical?originalTitle:originalTitle[0]+originalTitle.slice(1).toLocaleLowerCase('pt-BR')
-b.dataset.tag=vertical?t('watchReel')+' ↗':t('watch')+' ▶'
-b.innerHTML='<span class="thumb"><img alt="" loading="lazy" src="'+assets[(vertical?'r':'')+i+'.jpg']+'"><b>'+(vertical?'↗':'▶')+'</b></span><span class="caption">'+title+'</span><span class="by">'+who+'</span>'
+b.dataset.tag=vertical?t('watchReel'):t('watch')
+b.innerHTML='<span class="thumb"><img alt="" loading="lazy" src="'+assets[(vertical?'r':'')+i+'.jpg']+'"><b>'+icon(vertical?'external':'play')+'</b></span><span class="caption">'+title+'</span><span class="by">'+who+'</span>'
 b.onclick=()=>{
 if(vertical){window.open(url,'_blank','noopener');return}
-openBox('yt',title,t('playerNote'),url,t('openYoutube')+' ↗')
-if(location.protocol==='file:'){let img=new Image();img.src=assets[i+'.jpg'];img.alt=title;let a=document.createElement('a');a.className='solid';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='▶ '+t('openYoutube');viewer.append(img,a);$('#details').textContent=t('localPreview')}
+openBox('yt',title,t('playerNote'),url,t('openYoutube'))
+if(location.protocol==='file:'){let img=new Image();img.src=assets[i+'.jpg'];img.alt=title;let a=document.createElement('a');a.className='solid';a.href=url;a.target='_blank';a.rel='noopener';iconLabel(a,t('openYoutube'),'play');viewer.append(img,a);$('#details').textContent=t('localPreview')}
 else frame('https://www.youtube-nocookie.com/embed/'+code+'?autoplay=1&playsinline=1',title)
 }
 if(!vertical)b.querySelector('.by').textContent+=' · '+data[i][3].toLocaleString(locale())+' '+t('views')
@@ -431,13 +439,13 @@ const carousel=$('.films'), durations=['0:14','0:20','0:24','0:21']
 const films=[['motion-1','Apresentação'],['eras-1','Eras / Wear'],['motion','Marca em movimento'],['eras-v2','Eras / Molduras']]
 carousel.setAttribute('role','region')
 carousel.dataset.label='motionCarousel'
-carousel.insertAdjacentHTML('afterend','<div class="film-controls"><button class="round" data-label="previousMotion">←</button><div class="film-info"><div aria-live="polite"><span class="small"></span><strong></strong></div><div class="film-steps"></div></div><button class="round" data-label="nextMotion">→</button></div>')
+carousel.insertAdjacentHTML('afterend','<div class="film-controls"><button class="round" data-label="previousMotion">'+icon('left')+'</button><div class="film-info"><div aria-live="polite"><span class="small"></span><strong></strong></div><div class="film-steps"></div></div><button class="round" data-label="nextMotion">'+icon('right')+'</button></div>')
 const filmTitle=i=>['presentation',null,'brandMotion','frames'][i]?t(['presentation',null,'brandMotion','frames'][i]):films[i][1]
 let current=0,drag=null,moved=false
 const slides=films.map(([id,title],i)=>{
   const slide=document.createElement('button')
   slide.className='slide'+(i?' portrait':'')
-  slide.innerHTML='<span class="thumb"><video muted playsinline loop preload="none"></video><b>▶</b></span>'
+  slide.innerHTML='<span class="thumb"><video muted playsinline loop preload="none"></video><b>'+icon('play')+'</b></span>'
   const clip=slide.querySelector('video')
   clip.poster=assets[id+'.jpg']
   clip.src=assets[id+'.mp4']
@@ -532,7 +540,7 @@ document.addEventListener('pointermove',e=>{
 if(paused||e.pointerType!=='mouse'||modal.open)return
 let t=e.target.closest('[data-tag]'),row=e.target.closest('.caseBtn')
 tag.classList.toggle('show',!!t)
-if(t){tag.textContent=t.dataset.tag;tag.style.transform='translate('+Math.min(innerWidth-165,e.clientX+15)+'px,'+Math.min(innerHeight-55,e.clientY+15)+'px)'}
+if(t){if(tag.firstElementChild?.textContent!==t.dataset.tag||tag.dataset.kind!==t.className){iconLabel(tag,t.dataset.tag,t.classList.contains('yt')?'play':'external');tag.dataset.kind=t.className}tag.style.transform='translate('+Math.min(innerWidth-165,e.clientX+15)+'px,'+Math.min(innerHeight-55,e.clientY+15)+'px)'}
 display.style.setProperty('--rx',row?(e.clientY/innerHeight-.5)*-10+'deg':'0deg');display.style.setProperty('--ry',row?(e.clientX/innerWidth-.28)*17+'deg':'0deg')
 })
 document.documentElement.onpointerleave=()=>tag.className=''
