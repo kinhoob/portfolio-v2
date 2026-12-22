@@ -205,3 +205,53 @@ body:has(dialog[open]){overflow:hidden}
 .creators-note{color:#514b44;font-size:12px;margin-top:20px;line-height:1.5}
 @media(max-width:760px){.creators-grid{grid-template-columns:minmax(0,1fr)}.creator-card{padding:11px 3px}}
 @media(prefers-reduced-motion:reduce){.creator-card,.creator-arrow{transition:none}}
+
+/* Fixed header, language picker, and quick return to the beginning. */
+:root{--header-h:72px;--jump-h:64px}
+.site-header{position:fixed;inset:0 0 auto;height:var(--header-h);padding:0 var(--g);z-index:15;isolation:isolate;transition:background .28s,box-shadow .28s}
+.site-header.scrolled{background:#10100ff5;box-shadow:0 1px #f8f5ec25;backdrop-filter:blur(16px)}
+.site-header .primary-nav{gap:clamp(16px,2.2vw,36px)}
+.site-header a:not(.logo),.site-header select{min-height:40px;display:inline-flex;align-items:center}
+.site-header select{appearance:none;background:#151413ed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23faf7ef' stroke-width='1.3'/%3E%3C/svg%3E") right 8px center/9px no-repeat;border:1px solid #faf7ef66;border-radius:32px;color:#faf7ef;color-scheme:dark;padding:0 23px 0 10px;font:700 12px 'Courier New',monospace;cursor:pointer}
+.site-header select:focus-visible,.back-top:focus-visible{outline:2px solid #64e5d8;outline-offset:4px}
+.jump{top:var(--header-h)}
+#trabalhos,#sobre,#contato{scroll-margin-top:var(--header-h)}
+#trabalhos section,#edicao .creators{scroll-margin-top:calc(var(--header-h) + var(--jump-h) + 8px)}
+#display span i{font-style:normal}
+.quote-link{position:relative}
+.quote-link::after{content:"";position:absolute;inset:-1px;border:1px solid var(--o);border-radius:inherit;opacity:0;pointer-events:none;animation:quote-pulse 3.3s ease-out infinite}
+.hero-actions .quote-link::after{animation-delay:.5s}
+.motion-paused .quote-link::after,.quote-link:is(:hover,:focus-visible)::after{animation:none}
+@keyframes quote-pulse{0%{opacity:0;transform:scale(1)}8%{opacity:.85}43%,100%{opacity:0;transform:scale(1.12,1.34)}}
+.links .social-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;border:1px solid #faf7ef75;background:#0b0b0b8a}
+.links .social-icon::after{display:none}
+.links .social-icon:hover{background:#faf7ef;color:#111}
+.social-icon svg,.back-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.back-top{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:14;width:46px;aspect-ratio:1;display:grid;place-items:center;background:#151413;color:#faf7ef;border:1px solid #f5e9df80;border-radius:50%;box-shadow:0 4px 18px #0007;transition:color .25s,background .25s;animation:reveal-top .28s ease-out both}
+.back-top:hover{background:var(--o);color:#111}
+@keyframes reveal-top{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:850px){:root{--jump-h:54px}}
+@media(max-width:760px){
+  :root{--header-h:60px}
+  .site-header .primary-nav{gap:clamp(8px,2.5vw,16px);font-size:clamp(11px,3.25vw,13px)}
+  .site-header select{padding-inline-start:8px;padding-inline-end:19px;background-position:right 6px center}
+  .site-header .quote-link{font-size:inherit}
+  footer .bottom{padding-right:46px}
+}
+@media(max-width:445px){
+  .site-header{padding-inline:14px;gap:8px}
+  .site-header .logo{font-size:17px}
+  .site-header .primary-nav{gap:9px;font-size:12px}
+  .site-header a:not(.logo),.site-header select{min-height:44px}
+  .site-header .quote-link span[aria-hidden]{display:none}
+  .site-header .quote-link{padding-inline:8px}
+}
+@media(max-width:365px){
+  .site-header{padding-inline:12px;gap:6px}
+  .site-header .primary-nav{gap:7px;font-size:11.5px}
+  .site-header .quote-link{width:84px;text-align:center;justify-content:center;white-space:normal;line-height:1.1}
+  .jump{gap:7px}
+  .jump a{font-size:11px}
+  .jump button{font-size:10px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){.quote-link::after{animation:none}}

@@ -261,13 +261,54 @@ const {P,D}={
   "r3.jpg": "assets/r3.jpg",
   "r4.jpg": "assets/r4.jpg"
 }
+const picker=$('#language'),siteHeader=$('#site-header'),backTop=$('#back-top')
+let language='pt'
+try{const saved=localStorage.getItem('portfolioLanguage');if(Object.hasOwn(localeInfo,saved))language=saved}catch{}
+const t=key=>translations[key][localeInfo[language][1]], locale=()=>localeInfo[language][0]
+const caseName=i=>P[i][0]==='thiago'?t('personal'):P[i][1]
+function caseText(i,part){
+ const record=P[i], index=localeInfo[language][1]
+ return index?caseTranslations[record[0]][index-1][part]:record[3+part]
+}
+const quoteLinks=all('.quote-link, footer .links .solid').map(a=>[a,a.getAttribute('href')])
+function applyLanguage(){
+ root.lang=locale();picker.value=language;picker.hidden=false
+ document.title=t('pageTitle')
+ $('meta[name="description"]').content=t('pageDescription')
+ for(const [selector,attr,key] of [['[data-copy]',null,'copy'],['[data-label]','aria-label','label'],['[data-title]','title','title'],['[data-alt]','alt','alt']]){
+  for(const el of all(selector)){
+   const text=t(el.dataset[key]);if(attr)el.setAttribute(attr,text);else el.textContent=text
+  }
+ }
+ for(const [a,href] of quoteLinks){
+  const url=new URL(href);url.searchParams.set('text',t('prefill'));a.href=language==='pt'?href:url.href
+ }
+ all('.caseBtn').forEach((b,i)=>{
+  b.querySelector('strong').textContent=caseName(i)
+  b.querySelector('sub').textContent=caseText(i,0)
+  b.dataset.tag=t('openCase')+' ↗'
+ })
+ if(active>=0)$('#copy').textContent=caseText(active,1)
+ all('.yt').forEach((b,i)=>{
+  b.dataset.tag=t('watch')+' ▶'
+  b.querySelector('.by').textContent=D.yt[i][2]+' · '+D.yt[i][3].toLocaleString(locale())+' '+t('views')
+ })
+ all('.vertical').forEach(b=>{b.dataset.tag=t('watchReel')+' ↗'})
+ updateFilmLabels();sync();clock()
+}
+picker.addEventListener('change',()=>{
+ if(!Object.hasOwn(localeInfo,picker.value))return
+ language=picker.value
+ try{localStorage.setItem('portfolioLanguage',language)}catch{}
+ applyLanguage()
+})
 let paused=reduce,active=-1,mobile=false,kind='',caseIndex=-1,stopFrameWatch=()=>{},visible=new Set()
 $('footer video').src=$('.hero video').src
-function clock(){$('time').textContent=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Recife',hour:'2-digit',minute:'2-digit'})}
+function clock(){$('time').textContent=new Date().toLocaleTimeString(locale(),{timeZone:'America/Recife',hour:'2-digit',minute:'2-digit'})}
 clock();setInterval(clock,10000)
 function play(v,on){if(!on||paused||modal.open||(v.closest(".slide")&&v.closest(".slide").dataset.pos!=="0"))v.pause();else if(v.paused)v.play().catch(()=>{})}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);play(e.target,e.isIntersecting)}))
-function sync(){visible.forEach(v=>play(v,true));$('#toggle b').textContent=paused?'▷':'Ⅱ';$('#toggle').setAttribute('aria-label',paused?'Ativar movimento':'Pausar movimento');$('#pause2').textContent=paused?'▷ Ativar':'Ⅱ Pausar';if(paused){all('.waiting').forEach(x=>x.classList.remove('waiting'));tag.className=''}}
+function sync(){root.classList.toggle('motion-paused',paused);visible.forEach(v=>play(v,true));$('#toggle b').textContent=paused?'▷':'Ⅱ';$('#toggle').setAttribute('aria-label',t(paused?'resumeMotion':'pauseMotion'));$('#pause2').textContent=(paused?'▷ ':'Ⅱ ')+t(paused?'resume':'pause');if(paused){all('.waiting').forEach(x=>x.classList.remove('waiting'));tag.className=''}}
 $('#toggle').onclick=$('#pause2').onclick=()=>{paused=!paused;sync()}
 function preview(i){
 if(active===i)return;active=i;let [key,n,u,c,d,k]=P[i],prev=display.firstElementChild
@@ -275,18 +316,18 @@ if(prev.tagName==='VIDEO'){io.unobserve(prev);visible.delete(prev);prev.pause()}
 let el=document.createElement(k?'video':'img'),poster=assets[key+'.jpg']
 if(k){el.muted=true;el.loop=true;el.playsInline=true;el.poster=poster;el.src=assets[key+'.mp4'];io.observe(el)}else{el.src=poster;el.alt=n}
 display.style.setProperty('--cover','url("'+poster+'")')
-if(prev.tagName!=='SPAN')prev.remove();display.prepend(el);$('#copy').textContent=d
+if(prev.tagName!=='SPAN')prev.remove();display.prepend(el);$('#copy').textContent=caseText(i,1)
 }
 P.forEach(([key,n,u,c,d,k],i)=>{
-if(i===0||i===2){let g=document.createElement('p');g.className='group small';g.textContent=i?'Sites / 07':'Sistemas / 02';$('#cases').append(g)}
-let b=document.createElement('button');b.className='caseBtn';b.dataset.tag='Abrir case ↗'
+if(i===0||i===2){let g=document.createElement('p');g.className='group small';g.dataset.copy=i?'sitesGroup':'systemsGroup';g.textContent=t(g.dataset.copy);$('#cases').append(g)}
+let b=document.createElement('button');b.className='caseBtn';b.dataset.tag=t('openCase')+' ↗'
 b.innerHTML='<span class="small">0'+(i+1)+'</span><span><strong>'+n+'</strong><sub>'+c+'</sub></span><b>↗</b><img alt="" src="'+assets[key+'.jpg']+'">'
 b.onpointerenter=b.onfocus=()=>preview(i);b.onclick=()=>openCase(i);$('#cases').append(b)
 })
 display.onclick=()=>openCase(active)
 function openBox(type,title,description,url,label){
 kind=type;tag.className='';$('#title').textContent=title;$('#details').textContent=description;$('#details').hidden=!description
-$('#pc').hidden=$('#phone').hidden=$('#case-nav').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';$('#external').textContent=label||'Abrir site ↗'
+$('#pc').hidden=$('#phone').hidden=$('#case-nav').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';$('#external').textContent=label||t('openSite')+' ↗'
 stopFrameWatch();viewer.replaceChildren();
 if(!modal.open){modal.showModal();$('#close').focus();sync()}
 }
@@ -304,11 +345,11 @@ function openCase(i){
   const [key,n,url,,d]=P[i]
   if(!modal.open)mobile=innerWidth<700
   caseIndex=i
-  openBox('web',n,d,url)
-  $('#case-prev strong').textContent=P[(i-1+P.length)%P.length][1]
-  $('#case-next strong').textContent=P[(i+1)%P.length][1]
+  openBox('web',caseName(i),caseText(i,1),url)
+  $('#case-prev strong').textContent=caseName((i-1+P.length)%P.length)
+  $('#case-next strong').textContent=caseName((i+1)%P.length)
   $('#case-position').textContent=String(i+1).padStart(2,'0')+' / '+String(P.length).padStart(2,'0')
-  const f=frame(url,n)
+  const f=frame(url,caseName(i))
   if(key==='kawache')watchKawache(f,url)
   fit()
 }
@@ -316,7 +357,9 @@ function watchKawache(f,url){
   const cover=document.createElement('div')
   cover.className='case-cover'
   cover.style.setProperty('--case-cover','url("'+assets['kawache.jpg']+'")')
-  cover.innerHTML='<div><p role="status">Carregando o cardápio…</p><a class="solid" target="_blank" rel="noopener">Abrir cardápio ↗</a></div>'
+  cover.innerHTML='<div><p role="status"></p><a class="solid" target="_blank" rel="noopener"></a></div>'
+  cover.querySelector('p').textContent=t('menuLoading')
+  cover.querySelector('a').textContent=t('openMenu')+' ↗'
   cover.querySelector('a').href=url
   viewer.append(cover)
   f.style.visibility='hidden'
@@ -334,7 +377,7 @@ function watchKawache(f,url){
   f.addEventListener('load',check)
   if(sameOrigin)timer=setInterval(check,200)
   deadline=setTimeout(()=>{
-    cover.querySelector('p').textContent='O cardápio não abriu aqui. Abra em outra aba.'
+    cover.querySelector('p').textContent=t('menuFailed')
     clearInterval(timer)
   },8000)
   stopFrameWatch=stop
@@ -351,23 +394,23 @@ $('#pc').onclick=()=>{mobile=false;fit()};$('#phone').onclick=()=>{mobile=true;f
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()}
 modal.onclose=()=>{stopFrameWatch();viewer.replaceChildren();kind='';caseIndex=-1;sync()}
 function shelf(id,name,data,vertical){
-let box=$(id);box.innerHTML='<div class="row"><h3>'+name+'</h3><div class="arrows"><button class="round" aria-label="Anterior">←</button><button class="round" aria-label="Próximo">→</button></div></div><div class="rail"></div>'
+let box=$(id);box.innerHTML='<div class="row"><h3>'+name+'</h3><div class="arrows"><button class="round" aria-label="Anterior" data-label="previous">←</button><button class="round" aria-label="Próximo" data-label="next">→</button></div></div><div class="rail"></div>'
 let rail=box.lastChild
-data.forEach(([code,t,who],i)=>{
+data.forEach(([code,originalTitle,who],i)=>{
 let b=document.createElement('button');b.className=vertical?'vertical':'yt';let url=vertical?'https://www.instagram.com/reel/'+code+'/':'https://www.youtube.com/watch?v='+code
-let title=vertical?t:t[0]+t.slice(1).toLocaleLowerCase('pt-BR')
-b.dataset.tag=vertical?'Ver Reel ↗':'Assistir ▶'
+let title=vertical?originalTitle:originalTitle[0]+originalTitle.slice(1).toLocaleLowerCase('pt-BR')
+b.dataset.tag=vertical?t('watchReel')+' ↗':t('watch')+' ▶'
 b.innerHTML='<span class="thumb"><img alt="" loading="lazy" src="'+assets[(vertical?'r':'')+i+'.jpg']+'"><b>'+(vertical?'↗':'▶')+'</b></span><span class="caption">'+title+'</span><span class="by">'+who+'</span>'
 b.onclick=()=>{
 if(vertical){window.open(url,'_blank','noopener');return}
-openBox('yt',title,'Se o player estiver indisponível, abra o vídeo no YouTube.',url,'Ver no YouTube ↗')
-if(location.protocol==='file:'){let img=new Image();img.src=assets[i+'.jpg'];img.alt=title;let a=document.createElement('a');a.className='solid';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='▶ Assistir no YouTube';viewer.append(img,a);$('#details').textContent='Na prévia local, o vídeo abre no YouTube em uma nova aba.'}
+openBox('yt',title,t('playerNote'),url,t('openYoutube')+' ↗')
+if(location.protocol==='file:'){let img=new Image();img.src=assets[i+'.jpg'];img.alt=title;let a=document.createElement('a');a.className='solid';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='▶ '+t('openYoutube');viewer.append(img,a);$('#details').textContent=t('localPreview')}
 else frame('https://www.youtube-nocookie.com/embed/'+code+'?autoplay=1&playsinline=1',title)
 }
-if(!vertical)b.querySelector('.by').textContent+=' · '+data[i][3].toLocaleString('pt-BR')+' visualizações'
+if(!vertical)b.querySelector('.by').textContent+=' · '+data[i][3].toLocaleString(locale())+' '+t('views')
 rail.append(b)
 })
-if(!vertical)box.insertAdjacentHTML('beforeend','<p class="stamp">Visualizações registradas em outubro de 2026.</p>')
+if(!vertical)box.insertAdjacentHTML('beforeend','<p class="stamp" data-copy="viewsDate">Visualizações registradas em outubro de 2026.</p>')
 let arrows=box.querySelectorAll('button.round')
 function scrollState(){arrows[0].disabled=rail.scrollLeft<2;arrows[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2}
 arrows.forEach((b,i)=>b.onclick=()=>rail.scrollBy({left:(i?1:-1)*(rail.children[1].offsetLeft-rail.children[0].offsetLeft),behavior:paused?'instant':'smooth'}))
@@ -377,8 +420,9 @@ shelf('#youtube','YouTube',D.yt,false);shelf('#reels','Reels',D.reels,true)
 const carousel=$('.films'), durations=['0:14','0:20','0:24','0:21']
 const films=[['motion-1','Apresentação'],['eras-1','Eras / Wear'],['motion','Marca em movimento'],['eras-v2','Eras / Molduras']]
 carousel.setAttribute('role','region')
-carousel.setAttribute('aria-label','Carrossel de motion design')
-carousel.insertAdjacentHTML('afterend','<div class="film-controls"><button class="round" aria-label="Motion anterior">←</button><div class="film-info"><div aria-live="polite"><span class="small"></span><strong></strong></div><div class="film-steps"></div></div><button class="round" aria-label="Próximo motion">→</button></div>')
+carousel.dataset.label='motionCarousel'
+carousel.insertAdjacentHTML('afterend','<div class="film-controls"><button class="round" data-label="previousMotion">←</button><div class="film-info"><div aria-live="polite"><span class="small"></span><strong></strong></div><div class="film-steps"></div></div><button class="round" data-label="nextMotion">→</button></div>')
+const filmTitle=i=>['presentation',null,'brandMotion','frames'][i]?t(['presentation',null,'brandMotion','frames'][i]):films[i][1]
 let current=0,drag=null,moved=false
 const slides=films.map(([id,title],i)=>{
   const slide=document.createElement('button')
@@ -391,7 +435,7 @@ const slides=films.map(([id,title],i)=>{
   slide.onclick=e=>{
     if(moved&&e.detail)return
     if(current!==i)return selectFilm(i)
-    openBox('motion',title,i===1?'Peça sem áudio.':'')
+    openBox('motion',filmTitle(i),i===1?t('silent'):'')
     const player=document.createElement('video')
     player.controls=player.playsInline=player.defaultMuted=player.muted=true
     player.src=clip.src
@@ -400,7 +444,6 @@ const slides=films.map(([id,title],i)=>{
   }
   carousel.append(slide)
   const step=document.createElement('button')
-  step.setAttribute('aria-label','Selecionar '+title)
   step.onclick=()=>selectFilm(i)
   $('.film-steps').append(step)
   return slide
@@ -413,14 +456,20 @@ function selectFilm(i){
     slide.dataset.pos=pos
     slide.tabIndex=pos===0?0:-1
     slide.inert=pos===2
-    slide.setAttribute('aria-label',(pos?'Selecionar ':'Reproduzir ')+films[j][1])
     const clip=slide.querySelector('video')
     if(pos)clip.pause()
     else if(visible.has(clip))play(clip,true)
     $('.film-steps').children[j].setAttribute('aria-current',pos===0)
   })
-  $('.film-info strong').textContent=films[current][1]
+  updateFilmLabels()
   $('.film-info .small').textContent='0'+(current+1)+' / 04  ·  '+(current?'9∶16':'16∶9')+'  ·  '+durations[current]
+}
+function updateFilmLabels(){
+  slides.forEach((slide,j)=>{
+    slide.setAttribute('aria-label',t(slide.dataset.pos==='0'?'play':'select')+' '+filmTitle(j))
+    $('.film-steps').children[j].setAttribute('aria-label',t('select')+' '+filmTitle(j))
+  })
+  $('.film-info strong').textContent=filmTitle(current)
 }
 selectFilm(0)
 all('.film-controls .round').forEach((b,i)=>b.onclick=()=>selectFilm(current+(i?1:-1)))
@@ -456,15 +505,20 @@ function release(e){
 window.addEventListener('pointerup',release)
 window.addEventListener('pointercancel',release)
 
-all('video').forEach(v=>io.observe(v));preview(0);sync()
+all('video').forEach(v=>io.observe(v));preview(0);applyLanguage()
 let sections=all('#trabalhos > section'),jumps=all('.jump a')
 function scrollFX(){
+siteHeader.classList.toggle('scrolled',scrollY>12)
+const showTop=$('#inicio').getBoundingClientRect().bottom<=siteHeader.offsetHeight
+if(!showTop&&document.activeElement===backTop)$('.logo').focus({preventScroll:true})
+backTop.hidden=!showTop
 let n=sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.35).length-1
 jumps.forEach((x,i)=>x.classList.toggle('chosen',i===Math.max(0,n)))
 if(paused)return
 root.style.setProperty('--move',Math.min(scrollY,innerHeight)*.24+'px');root.style.setProperty('--turn',scrollY*.12+'deg');root.style.setProperty('--photo',Math.max(-6,Math.min(6,-$('#sobre').getBoundingClientRect().top/innerHeight*10))+'%')
 }
-addEventListener('scroll',()=>{tag.className='';scrollFX()},{passive:true});scrollFX()
+addEventListener('scroll',()=>{tag.className='';scrollFX()},{passive:true})
+addEventListener('resize',scrollFX);scrollFX()
 let reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('waiting');reveal.unobserve(e.target)}}))
 if(!paused)all('#trabalhos h2,.caseBtn,.shelf,.films,#sobre>div,footer h2').forEach(el=>{el.classList.add('rise','waiting');reveal.observe(el)})
 document.addEventListener('pointermove',e=>{
