@@ -5,7 +5,7 @@ const {P,D}={
     [
       "kawache",
       "Kawache",
-      "https://kinhoob.github.io/kawache-hamburgueria-demo/",
+      "https://kinhoob.github.io/kawache-hamburgueria-demo/unidades/kawache/cardapio/",
       "Hamburgueria · Sistema de pedidos",
       "Cardápio, pedido por QR de mesa e delivery, com painel da equipe: fila por etapas, balcão, PDV, mesas com QR, promoções, faturamento e impressão de ticket 80 mm.",
       0
@@ -240,11 +240,11 @@ const {P,D}={
   "eras-1.jpg": "assets/eras-1.jpg",
   "eras-1.mp4": "assets/eras-1.mp4",
   "motion-1.jpg": "assets/motion-1.jpg",
-  "motion-1.mp4": "assets/motion-1.mp4",
+  "motion-1.mp4": "assets/motion-1.mp4?v=muted",
   "eras-v2.jpg": "assets/eras-v2.jpg",
-  "eras-v2.mp4": "assets/eras-v2.mp4",
+  "eras-v2.mp4": "assets/eras-v2.mp4?v=muted",
   "motion.jpg": "assets/motion.jpg",
-  "motion.mp4": "assets/motion.mp4",
+  "motion.mp4": "assets/motion.mp4?v=muted",
   "0.jpg": "assets/0.jpg",
   "1.jpg": "assets/1.jpg",
   "2.jpg": "assets/2.jpg",
@@ -261,7 +261,7 @@ const {P,D}={
   "r3.jpg": "assets/r3.jpg",
   "r4.jpg": "assets/r4.jpg"
 }
-let paused=reduce,active=-1,mobile=false,kind='',visible=new Set()
+let paused=reduce,active=-1,mobile=false,kind='',caseIndex=-1,stopFrameWatch=()=>{},visible=new Set()
 $('footer video').src=$('.hero video').src
 function clock(){$('time').textContent=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Recife',hour:'2-digit',minute:'2-digit'})}
 clock();setInterval(clock,10000)
@@ -286,22 +286,70 @@ b.onpointerenter=b.onfocus=()=>preview(i);b.onclick=()=>openCase(i);$('#cases').
 display.onclick=()=>openCase(active)
 function openBox(type,title,description,url,label){
 kind=type;tag.className='';$('#title').textContent=title;$('#details').textContent=description;$('#details').hidden=!description
-$('#pc').hidden=$('#phone').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';$('#external').textContent=label||'Abrir site ↗'
-viewer.replaceChildren();modal.showModal();$('#close').focus();sync()
+$('#pc').hidden=$('#phone').hidden=$('#case-nav').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';$('#external').textContent=label||'Abrir site ↗'
+stopFrameWatch();viewer.replaceChildren();
+if(!modal.open){modal.showModal();$('#close').focus();sync()}
 }
 function frame(url,title){
 let f=document.createElement('iframe');f.title=title;f.allow='autoplay; fullscreen; picture-in-picture';f.allowFullscreen=true;f.src=url;viewer.append(f);return f
 }
-function openCase(i){let [,n,url,,d]=P[i];openBox('web',n,d,url);mobile=innerWidth<700;frame(url,n);fit()}
+function moveCase(step){openCase((caseIndex+step+P.length)%P.length)}
+$('#case-prev').onclick=()=>moveCase(-1)
+$('#case-next').onclick=()=>moveCase(1)
+modal.addEventListener('keydown',e=>{
+  if(kind!=='web'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();moveCase(e.key==='ArrowRight'?1:-1)
+})
+function openCase(i){
+  const [key,n,url,,d]=P[i]
+  if(!modal.open)mobile=innerWidth<700
+  caseIndex=i
+  openBox('web',n,d,url)
+  $('#case-prev strong').textContent=P[(i-1+P.length)%P.length][1]
+  $('#case-next strong').textContent=P[(i+1)%P.length][1]
+  $('#case-position').textContent=String(i+1).padStart(2,'0')+' / '+String(P.length).padStart(2,'0')
+  const f=frame(url,n)
+  if(key==='kawache')watchKawache(f,url)
+  fit()
+}
+function watchKawache(f,url){
+  const cover=document.createElement('div')
+  cover.className='case-cover'
+  cover.style.setProperty('--case-cover','url("'+assets['kawache.jpg']+'")')
+  cover.innerHTML='<div><p role="status">Carregando o cardápio…</p><a class="solid" target="_blank" rel="noopener">Abrir cardápio ↗</a></div>'
+  cover.querySelector('a').href=url
+  viewer.append(cover)
+  f.style.visibility='hidden'
+  const sameOrigin=new URL(url).origin===location.origin
+  let timer,deadline
+  const stop=()=>{clearInterval(timer);clearTimeout(deadline);f.removeEventListener('load',check)}
+  const show=()=>{stop();f.style.visibility='';cover.remove()}
+  // The Pages iframe is same-origin in production. A load event also fires on
+  // network errors, so wait for the menu to render rather than the HTML shell.
+  function check(){
+    if(!sameOrigin){show();return}
+    const doc=f.contentDocument
+    if(doc?.querySelector('#conteudo > *')&&!doc.querySelector('#k-loader:not(.done)'))show()
+  }
+  f.addEventListener('load',check)
+  if(sameOrigin)timer=setInterval(check,200)
+  deadline=setTimeout(()=>{
+    cover.querySelector('p').textContent='O cardápio não abriu aqui. Abra em outra aba.'
+    clearInterval(timer)
+  },8000)
+  stopFrameWatch=stop
+}
 function fit(){
 if(kind!=='web'||!modal.open)return
-let w=viewer.clientWidth,h=viewer.clientHeight,f=$('#viewer iframe'),fw=mobile?390:Math.max(1280,w),scale=mobile?Math.min(w/390,h/844,1):w/fw,fh=mobile?844:h/scale
+const f=$('#viewer iframe'),w=viewer.clientWidth,h=viewer.clientHeight
+if(!f||!w||!h)return
+const fw=mobile?390:Math.max(1280,w),scale=mobile?Math.min(w/390,h/844,1):w/fw,fh=mobile?844:h/scale
 Object.assign(f.style,{width:fw+'px',height:fh+'px',transform:'scale('+scale+')',left:(w-fw*scale)/2+'px',top:(h-fh*scale)/2+'px'})
 $('#pc').setAttribute('aria-pressed',!mobile);$('#phone').setAttribute('aria-pressed',mobile)
 }
 $('#pc').onclick=()=>{mobile=false;fit()};$('#phone').onclick=()=>{mobile=true;fit()};addEventListener('resize',fit)
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()}
-modal.onclose=()=>{viewer.replaceChildren();kind='';sync()}
+modal.onclose=()=>{stopFrameWatch();viewer.replaceChildren();kind='';caseIndex=-1;sync()}
 function shelf(id,name,data,vertical){
 let box=$(id);box.innerHTML='<div class="row"><h3>'+name+'</h3><div class="arrows"><button class="round" aria-label="Anterior">←</button><button class="round" aria-label="Próximo">→</button></div></div><div class="rail"></div>'
 let rail=box.lastChild
@@ -345,7 +393,7 @@ const slides=films.map(([id,title],i)=>{
     if(current!==i)return selectFilm(i)
     openBox('motion',title,i===1?'Peça sem áudio.':'')
     const player=document.createElement('video')
-    player.controls=player.playsInline=true
+    player.controls=player.playsInline=player.defaultMuted=player.muted=true
     player.src=clip.src
     viewer.append(player)
     player.play().catch(()=>{})
