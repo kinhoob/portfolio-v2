@@ -346,7 +346,7 @@ display.onclick=()=>openCase(active)
 function openBox(type,title,description,url,label){
 kind=type;modal.dataset.kind=type;tag.className='';$('#title').textContent=title;$('#details').textContent=description;$('#details').hidden=!description
 const web=type==='web'
-$('.case-modes').hidden=$('#case-nav').hidden=$('#case-category').hidden=$('.case-summary .small').hidden=!web
+$('.case-modes').hidden=$('#case-nav').hidden=$('#case-category').hidden=$('.case-summary .small').hidden=$('#fiction-note').hidden=!web
 $('#external').hidden=!url;$('#external').href=url||'';iconLabel($('#external'),label||t('openSite'))
 stopFrameWatch();viewer.replaceChildren();
 if(!modal.open){modal.showModal();$('#close').focus();sync()}
