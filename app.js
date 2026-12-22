@@ -457,7 +457,7 @@ window.addEventListener('pointerup',release)
 window.addEventListener('pointercancel',release)
 
 all('video').forEach(v=>io.observe(v));preview(0);sync()
-let sections=all('#trabalhos section'),jumps=all('.jump a')
+let sections=all('#trabalhos > section'),jumps=all('.jump a')
 function scrollFX(){
 let n=sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.35).length-1
 jumps.forEach((x,i)=>x.classList.toggle('chosen',i===Math.max(0,n)))

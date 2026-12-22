@@ -181,3 +181,27 @@ body:has(dialog[open]){overflow:hidden}
   .case-direction strong{font-size:12px;white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:350px){header nav{gap:8px}header .quote-link{font-size:11px;padding-inline:8px}}
+
+/* Créditos de edição */
+.creators-jump{display:inline-flex;align-items:center;gap:8px;padding:8px 0;color:#8c321a;border-bottom:1px solid currentColor;font-size:14px;font-weight:700}
+.creators-jump:hover{color:#111}
+#edicao .creators{padding:0;margin-top:clamp(60px,8vw,122px);scroll-margin-top:clamp(70px,7vw,110px)}
+.creators h3{font-size:clamp(38px,5vw,92px);line-height:1;letter-spacing:-.075em;margin:22px 0 14px}
+.creators-intro{color:#494640;line-height:1.5}
+.creators-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,86px);margin-top:clamp(30px,4vw,60px)}
+.creators-group h4{font:700 12px/1.3 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#8c321a;margin:0 0 12px}
+.creators-group ul{list-style:none;padding:0;margin:0;border-top:1px solid #16130f35}
+.creator-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:clamp(10px,1.4vw,26px);align-items:center;padding:14px 4px;border-bottom:1px solid #16130f35;transition:background .26s,color .26s}
+.creator-card:is(:hover,:focus-visible){color:#111;background:#e9dfd2}
+#edicao :is(.creator-card,.creators-jump):focus-visible{outline:2px solid #8c321a;outline-offset:3px}
+.creator-card img{width:clamp(38px,3.4vw,58px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;background:#d9cabe}
+.creator-name,.creator-stat{display:grid;gap:4px}
+.creator-name{overflow-wrap:anywhere}
+.creator-name strong{font:700 clamp(16px,1.75vw,30px)/1.1 Syne,Arial,sans-serif;letter-spacing:-.04em}
+.creator-name span,.creator-stat span{font-size:12px;color:#514b44}
+.creator-stat{text-align:right;white-space:nowrap;font-size:14px}
+.creator-arrow{display:grid;place-items:center;width:30px;aspect-ratio:1;border:1px solid #16130f45;border-radius:50%;line-height:1;transition:background .26s,color .26s}
+.creator-card:is(:hover,:focus-visible) .creator-arrow{background:#8c321a;color:#fff;border-color:#8c321a}
+.creators-note{color:#514b44;font-size:12px;margin-top:20px;line-height:1.5}
+@media(max-width:760px){.creators-grid{grid-template-columns:minmax(0,1fr)}.creator-card{padding:11px 3px}}
+@media(prefers-reduced-motion:reduce){.creator-card,.creator-arrow{transition:none}}
