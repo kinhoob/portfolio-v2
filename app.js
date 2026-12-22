@@ -3,6 +3,14 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],ro
 const {P,D}={
   "P": [
     [
+      "imperio",
+      "Império Lucena",
+      "https://imperiolucenacessorios.com.br/",
+      "E-commerce · Painel administrativo",
+      "Loja de semijoias e acessórios com catálogo, sacola e pedidos por WhatsApp. No painel administrativo, a loja gerencia produtos e variações, estoque, banners, categorias e pedidos, inclusive pelo celular.",
+      0
+    ],
+    [
       "kawache",
       "Kawache",
       "https://kinhoob.github.io/kawache-hamburgueria-demo/unidades/kawache/cardapio/",
@@ -221,6 +229,7 @@ const {P,D}={
     ]
   }
 },assets={
+  "imperio.jpg": "assets/imperio.jpg",
   "kawache.jpg": "assets/kawache.jpg",
   "porto.jpg": "assets/porto.jpg",
   "thiago.jpg": "assets/thiago.jpg",
@@ -272,7 +281,7 @@ function caseText(i,part){
 }
 const quoteLinks=all('.quote-link, footer .links .solid').map(a=>[a,a.getAttribute('href')])
 function applyLanguage(){
- root.lang=locale();picker.value=language;picker.hidden=false
+ root.lang=locale();picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===language));picker.parentElement.hidden=false
  document.title=t('pageTitle')
  $('meta[name="description"]').content=t('pageDescription')
  for(const [selector,attr,key] of [['[data-copy]',null,'copy'],['[data-label]','aria-label','label'],['[data-title]','title','title'],['[data-alt]','alt','alt']]){
@@ -296,20 +305,21 @@ function applyLanguage(){
  all('.vertical').forEach(b=>{b.dataset.tag=t('watchReel')+' ↗'})
  updateFilmLabels();sync();clock()
 }
-picker.addEventListener('change',()=>{
- if(!Object.hasOwn(localeInfo,picker.value))return
- language=picker.value
+picker.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-lang]')
+ if(!button||!Object.hasOwn(localeInfo,button.dataset.lang)||language===button.dataset.lang)return
+ language=button.dataset.lang
  try{localStorage.setItem('portfolioLanguage',language)}catch{}
  applyLanguage()
 })
-let paused=reduce,active=-1,mobile=false,kind='',caseIndex=-1,stopFrameWatch=()=>{},visible=new Set()
+const paused=reduce
+let active=-1,mobile=false,kind='',caseIndex=-1,stopFrameWatch=()=>{},visible=new Set()
 $('footer video').src=$('.hero video').src
 function clock(){$('time').textContent=new Date().toLocaleTimeString(locale(),{timeZone:'America/Recife',hour:'2-digit',minute:'2-digit'})}
 clock();setInterval(clock,10000)
 function play(v,on){if(!on||paused||modal.open||(v.closest(".slide")&&v.closest(".slide").dataset.pos!=="0"))v.pause();else if(v.paused)v.play().catch(()=>{})}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);play(e.target,e.isIntersecting)}))
-function sync(){root.classList.toggle('motion-paused',paused);visible.forEach(v=>play(v,true));$('#toggle b').textContent=paused?'▷':'Ⅱ';$('#toggle').setAttribute('aria-label',t(paused?'resumeMotion':'pauseMotion'));$('#pause2').textContent=(paused?'▷ ':'Ⅱ ')+t(paused?'resume':'pause');if(paused){all('.waiting').forEach(x=>x.classList.remove('waiting'));tag.className=''}}
-$('#toggle').onclick=$('#pause2').onclick=()=>{paused=!paused;sync()}
+function sync(){visible.forEach(v=>play(v,true))}
 function preview(i){
 if(active===i)return;active=i;let [key,n,u,c,d,k]=P[i],prev=display.firstElementChild
 if(prev.tagName==='VIDEO'){io.unobserve(prev);visible.delete(prev);prev.pause()}
@@ -319,9 +329,9 @@ display.style.setProperty('--cover','url("'+poster+'")')
 if(prev.tagName!=='SPAN')prev.remove();display.prepend(el);$('#copy').textContent=caseText(i,1)
 }
 P.forEach(([key,n,u,c,d,k],i)=>{
-if(i===0||i===2){let g=document.createElement('p');g.className='group small';g.dataset.copy=i?'sitesGroup':'systemsGroup';g.textContent=t(g.dataset.copy);$('#cases').append(g)}
+if(i===0||key==='thiago'){let g=document.createElement('p');g.className='group small';g.dataset.copy=i?'sitesGroup':'systemsGroup';g.textContent=t(g.dataset.copy);$('#cases').append(g)}
 let b=document.createElement('button');b.className='caseBtn';b.dataset.tag=t('openCase')+' ↗'
-b.innerHTML='<span class="small">0'+(i+1)+'</span><span><strong>'+n+'</strong><sub>'+c+'</sub></span><b>↗</b><img alt="" src="'+assets[key+'.jpg']+'">'
+b.innerHTML='<span class="small">'+String(i+1).padStart(2,'0')+'</span><span><strong>'+n+'</strong><sub>'+c+'</sub></span><b>↗</b><img alt="" src="'+assets[key+'.jpg']+'">'
 b.onpointerenter=b.onfocus=()=>preview(i);b.onclick=()=>openCase(i);$('#cases').append(b)
 })
 display.onclick=()=>openCase(active)
@@ -506,14 +516,11 @@ window.addEventListener('pointerup',release)
 window.addEventListener('pointercancel',release)
 
 all('video').forEach(v=>io.observe(v));preview(0);applyLanguage()
-let sections=all('#trabalhos > section'),jumps=all('.jump a')
 function scrollFX(){
 siteHeader.classList.toggle('scrolled',scrollY>12)
 const showTop=$('#inicio').getBoundingClientRect().bottom<=siteHeader.offsetHeight
 if(!showTop&&document.activeElement===backTop)$('.logo').focus({preventScroll:true})
 backTop.hidden=!showTop
-let n=sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.35).length-1
-jumps.forEach((x,i)=>x.classList.toggle('chosen',i===Math.max(0,n)))
 if(paused)return
 root.style.setProperty('--move',Math.min(scrollY,innerHeight)*.24+'px');root.style.setProperty('--turn',scrollY*.12+'deg');root.style.setProperty('--photo',Math.max(-6,Math.min(6,-$('#sobre').getBoundingClientRect().top/innerHeight*10))+'%')
 }
