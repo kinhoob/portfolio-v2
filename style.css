@@ -278,3 +278,67 @@ body:has(dialog[open]){overflow:hidden}
 .caseBtn>b{display:flex;flex:none}
 .caseBtn>b .ui-icon{width:.93em;height:.93em}
 #external,#tag,.case-cover .solid,#viewer .solid{display:inline-flex;align-items:center;gap:.35em}
+
+/* Case preview: show a real responsive viewport in phone mode, not a scaled mockup. */
+.case-heading{min-width:0;margin-right:auto;max-width:45%}
+.case-heading #title{display:block;max-width:100%;margin:0}
+#case-category,.case-summary .small{display:none}
+.case-modes,.case-summary{display:contents}
+.case-modes button{display:inline-flex;align-items:center;gap:5px}
+[data-kind=web] #viewer{overflow:hidden}
+[data-kind=web][data-preview=phone] #viewer iframe{inset:0;margin:auto;width:min(100%,390px);height:100%}
+[data-kind=web][data-preview=desktop] #viewer iframe{width:var(--frame-w,100%);height:var(--frame-h,100%);transform:scale(var(--frame-scale,1))}
+@media(max-width:850px){.case-heading{order:-2;max-width:75%}}
+@media(max-width:760px){
+  dialog[data-kind=web]{
+    width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;
+    margin:0;border:0;overflow:auto;overscroll-behavior:contain;
+    background:#141311;color:#faf7ef;
+  }
+  dialog[data-kind=web] .bar{
+    flex:none;display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:10px 8px;
+    padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));
+    background:radial-gradient(75% 150% at 0 0,#312018 0,transparent 74%),#171513;
+  }
+  [data-kind=web] .bar:after{content:none}
+  [data-kind=web] .case-heading{grid-area:1/1/2/3;margin-left:2px;max-width:none}
+  [data-kind=web] #title{font:700 clamp(19px,5.7vw,32px)/1.02 Syne,Arial,sans-serif;letter-spacing:-.045em;white-space:normal;overflow-wrap:anywhere}
+  [data-kind=web] #case-category{display:block;margin-top:5px;color:#ff9c7e;font-size:11px;line-height:1.25}
+  [data-kind=web] #close{grid-area:1/3;justify-self:end;width:44px;height:44px;border-color:#f6eee13b;background:#fff1}
+  [data-kind=web] .case-modes{
+    grid-area:2/1;display:flex;gap:2px;justify-self:start;max-width:100%;
+    padding:2px;background:#0e0d0c;border:1px solid #f6eee12b;border-radius:12px;
+  }
+  [data-kind=web] .case-modes button{
+    justify-content:center;min-height:44px;padding:0 clamp(5px,1.8vw,10px);
+    border-radius:9px;color:#d9d2c9;font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  [data-kind=web] .case-modes button[aria-pressed=true]{background:#ff825d;color:#17100c;text-decoration:none}
+  [data-kind=web] .case-modes .ui-icon{width:14px;height:14px}
+  [data-kind=web] #external{
+    grid-area:2/2/3/4;justify-content:center;justify-self:end;min-height:44px;margin:0;padding:0 9px;border:1px solid #f6eee146;
+    border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;
+  }
+  [data-kind=web] #viewer{
+    flex:1 0 clamp(198px,40dvh,360px);margin-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right));
+    background:#0c0b0a;border:1px solid #f6eee13d;border-radius:12px;isolation:isolate;
+  }
+  [data-kind=web][data-preview=phone] #viewer iframe{width:100%}
+  [data-kind=web] .case-summary{
+    display:grid;gap:5px;flex:none;padding:12px max(14px,env(safe-area-inset-right)) 13px max(14px,env(safe-area-inset-left));
+  }
+  [data-kind=web] .case-summary .small{display:block;color:#ff9c7e;font-weight:700;font-size:10px}
+  [data-kind=web] #details{padding:0;color:#e4ddd3;font-size:13px;line-height:1.4}
+  [data-kind=web] #case-nav{
+    gap:6px;padding:7px max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+    background:#1d1916;border-top-color:#f6eee12b;
+  }
+  [data-kind=web] #case-nav button{
+    align-self:stretch;min-height:44px;gap:5px;padding:5px 6px;
+    border:1px solid #f6eee121;border-radius:9px;background:#ffffff08;
+  }
+  [data-kind=web] #case-nav button>.ui-icon{width:15px;height:15px}
+  [data-kind=web] .case-direction strong{font-size:11px;line-height:1.15}
+  [data-kind=web] #case-position{font-size:9px;letter-spacing:.04em}
+}
+@media(prefers-reduced-motion:reduce){dialog[data-kind=web]{animation:none}}

@@ -344,8 +344,10 @@ b.onpointerenter=b.onfocus=()=>preview(i);b.onclick=()=>openCase(i);$('#cases').
 })
 display.onclick=()=>openCase(active)
 function openBox(type,title,description,url,label){
-kind=type;tag.className='';$('#title').textContent=title;$('#details').textContent=description;$('#details').hidden=!description
-$('#pc').hidden=$('#phone').hidden=$('#case-nav').hidden=type!=='web';$('#external').hidden=!url;$('#external').href=url||'';iconLabel($('#external'),label||t('openSite'))
+kind=type;modal.dataset.kind=type;tag.className='';$('#title').textContent=title;$('#details').textContent=description;$('#details').hidden=!description
+const web=type==='web'
+$('.case-modes').hidden=$('#case-nav').hidden=$('#case-category').hidden=$('.case-summary .small').hidden=!web
+$('#external').hidden=!url;$('#external').href=url||'';iconLabel($('#external'),label||t('openSite'))
 stopFrameWatch();viewer.replaceChildren();
 if(!modal.open){modal.showModal();$('#close').focus();sync()}
 }
@@ -360,8 +362,9 @@ modal.addEventListener('keydown',e=>{
   e.preventDefault();moveCase(e.key==='ArrowRight'?1:-1)
 })
 function openCase(i){
-  const [key,n,url,,d]=P[i]
-  if(!modal.open)mobile=innerWidth<700
+  const [key,,url]=P[i]
+  if(kind!=='web')mobile=matchMedia('(max-width:760px)').matches
+  $('#case-category').textContent=caseText(i,0)
   caseIndex=i
   openBox('web',caseName(i),caseText(i,1),url)
   $('#case-prev strong').textContent=caseName((i-1+P.length)%P.length)
@@ -369,7 +372,7 @@ function openCase(i){
   $('#case-position').textContent=String(i+1).padStart(2,'0')+' / '+String(P.length).padStart(2,'0')
   const f=frame(url,caseName(i))
   if(key==='kawache')watchKawache(f,url)
-  fit()
+  fit();modal.scrollTop=0
 }
 function watchKawache(f,url){
   const cover=document.createElement('div')
@@ -401,16 +404,21 @@ function watchKawache(f,url){
   stopFrameWatch=stop
 }
 function fit(){
-if(kind!=='web'||!modal.open)return
-const f=$('#viewer iframe'),w=viewer.clientWidth,h=viewer.clientHeight
-if(!f||!w||!h)return
-const fw=mobile?390:Math.max(1280,w),scale=mobile?Math.min(w/390,h/844,1):w/fw,fh=mobile?844:h/scale
-Object.assign(f.style,{width:fw+'px',height:fh+'px',transform:'scale('+scale+')',left:(w-fw*scale)/2+'px',top:(h-fh*scale)/2+'px'})
-$('#pc').setAttribute('aria-pressed',!mobile);$('#phone').setAttribute('aria-pressed',mobile)
+  if(kind!=='web'||!modal.open)return
+  modal.dataset.preview=mobile?'phone':'desktop'
+  $('#pc').setAttribute('aria-pressed',!mobile);$('#phone').setAttribute('aria-pressed',mobile)
+  if(mobile)return // Give the embedded site a native responsive viewport, without zooming the iframe.
+  const w=viewer.clientWidth,h=viewer.clientHeight
+  if(!w||!h)return
+  const fw=Math.max(1280,w),scale=w/fw
+  viewer.style.setProperty('--frame-w',fw+'px')
+  viewer.style.setProperty('--frame-h',h/scale+'px')
+  viewer.style.setProperty('--frame-scale',scale)
 }
-$('#pc').onclick=()=>{mobile=false;fit()};$('#phone').onclick=()=>{mobile=true;fit()};addEventListener('resize',fit)
+$('#pc').onclick=()=>{mobile=false;fit()};$('#phone').onclick=()=>{mobile=true;fit()}
+new ResizeObserver(fit).observe(viewer)
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()}
-modal.onclose=()=>{stopFrameWatch();viewer.replaceChildren();kind='';caseIndex=-1;sync()}
+modal.onclose=()=>{stopFrameWatch();viewer.replaceChildren();kind='';caseIndex=-1;delete modal.dataset.preview;delete modal.dataset.kind;sync()}
 function shelf(id,name,data,vertical){
 let box=$(id);box.innerHTML='<div class="row"><h3>'+name+'</h3><div class="arrows"><button class="round" aria-label="Anterior" data-label="previous">'+icon('left')+'</button><button class="round" aria-label="Próximo" data-label="next">'+icon('right')+'</button></div></div><div class="rail"></div>'
 let rail=box.lastChild
